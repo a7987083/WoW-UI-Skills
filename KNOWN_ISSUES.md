@@ -6,3 +6,5 @@
 - 1.12 and 1.14 Lua API/TOC runtime verification outstanding. No Lua compiler in local environment.
 
 - Masked repair supports explicit clean donors only. No autonomous text segmentation, generative inpainting, seam-quality metrics or exact recovery of obscured original art. Clean attestations require agent inspection; generated synthetic fixture is not real-client visual acceptance.
+
+- Atlas and nine-slice implemented; no real GPU/client sampling or browser screenshot validation. Sliced controls require valid minimum dimensions on external resize; layout is not reflowed. Use SetControlEnabled wrapper for sliced buttons; no unconditional modern OnEnable/OnDisable handlers. Client behavior remains unverified.

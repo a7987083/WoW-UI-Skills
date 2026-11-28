@@ -19,3 +19,6 @@ V1 支持背景、文本、按钮、输入框、开关和关闭按钮。贴图�
 
 ### 复杂美术修复
 新增 repair 模式，使用视觉 AI 标注的遮挡矩形和干净供体，复制/镜像/平铺修复。保护外边框与未遮挡像素，保持 RGBA。详见 references/contract.md。工具不推断未知像素；需预览检查接缝与残留文字。CI 中额外生成带纹理、边框和遮挡的合成验收案例。
+
+### 图集与九宫格（阶段 4）
+使用 examples/layout-atlas.json 示例，atlas 配置开启多页图集，背景和过大贴图保留独立 TGA。atlas.json 记录逻辑资源、物理文件、UV 和像素区域。background_nine_slice / nine_slice 可设置固定边角，窗口 ResizeWindow 仅放大、不自动重排。独立贴图仍为默认，兼容既有测试与素材。Lua 客户端行为尚未实机验证。

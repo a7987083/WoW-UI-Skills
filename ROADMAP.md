@@ -8,3 +8,5 @@
 - V2 stage 2: explicit bounded row/column/mirror/center normalization with before/after provenance and shared rendering. Next: real-image fixture, optical edge and text validation, more flexible grouping, Lua/client verification.
 
 - V2 stage 3: bounded mask/donor reconstruction with border protection and pixel-preservation tests. Next: real screenshot fixture, texture atlas/nine-slice, optical and text validation, target Lua/client verification.
+
+- Stage 4: optional atlas with gutters and logical UV descriptors, nine-slice skins for window and controls, reference resize and asset roundtrip tests. Next stage 5: dynamic controls and business callback migration; stage 6: exact Lua/API/client validation.

@@ -1,0 +1,157 @@
+{
+  "addon": "BuffFilterUI",
+  "target": "1.12",
+  "canvas": {
+    "width": 480,
+    "height": 268
+  },
+  "theme": {
+    "background": "#171b23",
+    "border": "#a88c58",
+    "accent": "#a88c58",
+    "text": "#f3e8cd",
+    "danger": "#63383c"
+  },
+  "controls": [
+    {
+      "id": "title",
+      "kind": "label",
+      "x": 16,
+      "y": 12,
+      "w": 400,
+      "h": 24,
+      "text": "太阳神殿 · Buff 过滤"
+    },
+    {
+      "id": "close",
+      "kind": "close",
+      "x": 436,
+      "y": 12,
+      "w": 28,
+      "h": 24,
+      "text": "×"
+    },
+    {
+      "id": "enable",
+      "kind": "toggle",
+      "x": 16,
+      "y": 48,
+      "w": 448,
+      "h": 28,
+      "text": "启用 Buff 过滤",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "help",
+      "kind": "label",
+      "x": 16,
+      "y": 84,
+      "w": 448,
+      "h": 24,
+      "text": "输入技能名称或 SpellID"
+    },
+    {
+      "id": "rule",
+      "kind": "input",
+      "x": 16,
+      "y": 116,
+      "w": 336,
+      "h": 32,
+      "text": ""
+    },
+    {
+      "id": "add",
+      "kind": "button",
+      "x": 364,
+      "y": 116,
+      "w": 100,
+      "h": 32,
+      "text": "添加",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "row1",
+      "kind": "label",
+      "x": 16,
+      "y": 164,
+      "w": 336,
+      "h": 32,
+      "text": "2383 · 寻找草药"
+    },
+    {
+      "id": "delete1",
+      "kind": "button",
+      "x": 363,
+      "y": 163,
+      "w": 101,
+      "h": 33,
+      "text": "删除",
+      "align_group": "delete",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "row2",
+      "kind": "label",
+      "x": 16,
+      "y": 208,
+      "w": 336,
+      "h": 32,
+      "text": "2580 · 寻找矿物"
+    },
+    {
+      "id": "delete2",
+      "kind": "button",
+      "x": 365,
+      "y": 209,
+      "w": 99,
+      "h": 31,
+      "text": "删除",
+      "align_group": "delete",
+      "nine_slice": [
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  ],
+  "normalize": {
+    "max_delta": 8,
+    "groups": [
+      {
+        "id": "delete_column",
+        "mode": "column",
+        "members": [
+          "delete1",
+          "delete2"
+        ],
+        "gap": 12
+      }
+    ]
+  },
+  "atlas": {
+    "max_size": 512,
+    "gutter": 2
+  },
+  "background_nine_slice": [
+    8,
+    8,
+    8,
+    8
+  ]
+}

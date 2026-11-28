@@ -21,6 +21,12 @@ jobs:
       - run: |
           python skills/wow-image-to-ui/examples/make_repair_fixture.py repair-fixture
           python skills/wow-image-to-ui/scripts/build.py --image repair-fixture/reference.png --layout repair-fixture/layout.json --out repair-dist
+      - run: |
+          python skills/wow-image-to-ui/scripts/build.py --image repair-fixture/clean.png --layout skills/wow-image-to-ui/examples/layout-atlas.json --out atlas-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wow-ui-atlas-demo
+          path: atlas-dist/
       - uses: actions/upload-artifact@v4
         with:
           name: wow-ui-demo
