@@ -4,3 +4,5 @@ Main initial baseline 828e8b81804e591c122d290a9e4d99cb752d9423. Development bran
 V2 stage 1 adds scripts/image_art.py; source image affects default sample-mode output; agent may provide crop/tile clean rectangles. Verify latest CI before delivery; source fidelity and client runtime remain unverified.
 
 V2 stage 2 adds scripts/normalize_layout.py. Explicit disjoint groups only; post-normalization validate() is mandatory. Review audit normalization and layout.normalized.json. See layout-skewed.json and tests/test_normalize.py. No client verification.
+
+V2 stage 3 adds scripts/repair_art.py and repair mode in image_art.py. Coordinates are source-absolute; normalize_layout must preserve explicit repair rect. Check audit art.repair entries and synthetic repair fixture. No claims of automatic text detection or real-client validation.

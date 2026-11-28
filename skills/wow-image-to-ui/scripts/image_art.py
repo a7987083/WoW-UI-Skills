@@ -1,5 +1,6 @@
 """Image-derived artwork; semantic regions are supplied by the vision agent."""
 from PIL import Image, ImageDraw, ImageStat, ImageChops
+from repair_art import validate_repair, reconstruct
 
 def require(ok, message):
     if not ok:
@@ -23,12 +24,15 @@ def mapped_rect(window, canvas, box):
 
 def validate_art(spec, source, name, size):
     require(isinstance(spec,dict),name+": invalid art spec")
-    require(not set(spec)-{"mode","rect","clean"},name+": unknown art field")
     mode=spec.get("mode","sample")
-    require(mode in ("sample","crop","tile"),name+": invalid art mode")
+    require(mode in ("sample","crop","tile","repair"),name+": invalid art mode")
+    allowed={"mode","rect","clean_except_masks","protect_border","repairs"} if mode=="repair" else {"mode","rect","clean"}
+    require(not set(spec)-allowed,name+": unknown art field")
+    if mode=="repair":
+        validate_repair(spec,source,name)
     if "rect" in spec:
         x,y,w,h=rect(spec["rect"],source,name)
-        if mode=="crop":
+        if mode in ("crop","repair"):
             tw,th=size
             require(abs(w*th-h*tw)*100<=2*h*tw,name+": crop aspect mismatch")
     if mode in ("crop","tile"):
@@ -54,6 +58,12 @@ def render_art(source, window, canvas, box, spec, border):
     _,_,w,h=box
     mode=validate_art(spec,source,name,(w,h))
     region=rect(spec.get("rect",mapped_rect(window,canvas,box)),source,name)
+    if mode=="repair":
+        result,report=reconstruct(source,spec)
+        report["resampled"]=result.size!=(w,h)
+        if report["resampled"]:
+            result=result.resize((w,h),Image.Resampling.LANCZOS)
+        return result,report
     img=patch(source,region)
     if mode=="crop":
         result=img.resize((w,h),Image.Resampling.LANCZOS) if img.size!=(w,h) else img

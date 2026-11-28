@@ -4,3 +4,5 @@
 - Preview uses browser fonts; WoW font rendering and UI scale differ.
 - Demo event callbacks are placeholders for actual business integration; no original addon regression.
 - 1.12 and 1.14 Lua API/TOC runtime verification outstanding. No Lua compiler in local environment.
+
+- Masked repair supports explicit clean donors only. No autonomous text segmentation, generative inpainting, seam-quality metrics or exact recovery of obscured original art. Clean attestations require agent inspection; generated synthetic fixture is not real-client visual acceptance.

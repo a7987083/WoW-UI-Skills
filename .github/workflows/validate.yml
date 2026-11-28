@@ -18,7 +18,16 @@ jobs:
       - run: |
           python -c "from PIL import Image; Image.new('RGBA',(480,268),'#171b23').save('sample.png')"
           python skills/wow-image-to-ui/scripts/build.py --image sample.png --layout skills/wow-image-to-ui/examples/layout-skewed.json --out dist
+      - run: |
+          python skills/wow-image-to-ui/examples/make_repair_fixture.py repair-fixture
+          python skills/wow-image-to-ui/scripts/build.py --image repair-fixture/reference.png --layout repair-fixture/layout.json --out repair-dist
       - uses: actions/upload-artifact@v4
         with:
           name: wow-ui-demo
           path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wow-ui-repair-demo
+          path: |
+            repair-fixture/
+            repair-dist/
