@@ -28,6 +28,17 @@ class AtlasNineTests(unittest.TestCase):
         self.assertEqual(refs["oversize"]["file"],"oversize")
         self.assertEqual(refs["background"]["file"],"background")
         self.assertEqual(pack_atlas(dict(reversed(list(images.items()))),(64,2))[1],refs)
+    def test_atlas_prefix_standalone(self):
+        from atlas import validate_export
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            images={"atlas_named_normal":Image.new("RGBA",(64,16),"#123456"),
+                    "small":Image.new("RGBA",(8,8),"#654321")}
+            physical,refs=pack_atlas(images,(64,2))
+            self.assertEqual(refs["atlas_named_normal"]["file"],"atlas_named_normal")
+            for name,im in physical.items():
+                m.texture(im,folder,name)
+            validate_export(folder,images,refs,(64,2))
     def test_nine_pixel_reference(self):
         im=Image.new("RGBA",(13,11))
         for y in range(im.height):

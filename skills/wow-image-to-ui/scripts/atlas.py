@@ -113,6 +113,6 @@ def validate_export(folder,images,refs,cfg):
             ref=refs[name];x,y,w,h=ref["rect"]
             require(list(im.size)==ref["texture_size"],"atlas texture dimension mismatch")
             require(im.crop((x,y,x+w,y+h)).tobytes()==images[name].tobytes(),"logical asset pixel mismatch: "+name)
-            if cfg and file.startswith("atlas_"):
+            if cfg and file!=name:
                 g=cfg[1]
                 require(im.crop((x-g,y-g,x+w+g,y+h+g)).tobytes()==extrude(images[name],g).tobytes(),"atlas gutter mismatch: "+name)

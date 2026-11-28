@@ -256,7 +256,7 @@ document.querySelectorAll('button').forEach(b=>{{const states=JSON.parse(b.datas
         for p in sorted(root.rglob("*")):
             if p.is_file(): z.write(p,p.relative_to(out))
     report={"status":"static_checks_passed","target":d["target"],"controls":len(d["controls"]),"textures":len(physical),"logical_textures":len(images),"atlas_enabled":config is not None,
-            "atlas_pages":sum(name.startswith("atlas_") for name in physical),"background_nine_slice":list(bgcuts) if bgcuts else None,
+            "atlas_pages":len({a["file"] for name,a in refs.items() if a["file"]!=name}),"background_nine_slice":list(bgcuts) if bgcuts else None,
             "source_window":list(window),"source_sha256":hashlib.sha256(Path(source_path).read_bytes()).hexdigest(),
             "art":art_report,"checks":["bounds","non-overlap","alignment_groups","TGA header and pixel roundtrip","source region bounds","content deduplication","logical pixel and atlas gutter roundtrip"],
             "not_verified":["semantic image fidelity","font overflow","Lua syntax","client APIs","in-game rendering","business logic"]}
