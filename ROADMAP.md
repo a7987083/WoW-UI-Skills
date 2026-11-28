@@ -4,3 +4,5 @@
 - Acceptance: real Buff filtering source; preserve SavedVariables, event flow and semantics; test 1.12 then explicit 1.14 build and UI scale / Chinese font. No real-client success claim until evidence exists.
 
 - V2 stage 1: image-derived sampling, clean crop/tile, derived states and dedup implemented; pending geometry solver, segmentation proposals, real-image acceptance, Lua/client verification.
+
+- V2 stage 2: explicit bounded row/column/mirror/center normalization with before/after provenance and shared rendering. Next: real-image fixture, optical edge and text validation, more flexible grouping, Lua/client verification.

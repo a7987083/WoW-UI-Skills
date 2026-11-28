@@ -13,3 +13,6 @@
 测试：python -m unittest discover -s tests -v
 
 V1 支持背景、文本、按钮、输入框、开关和关闭按钮。贴图默认从原图映射区域采样重建，也可从视觉 AI 确认的纯净区域自动裁切或纹理样本平铺重建。支持状态色调变换、Alpha 保留、内容去重。见 references/contract.md；原图含游戏场景时必须由 AI 给出 source_window。sample 仅为色彩近似，不是无损美术还原。未实现自动语义检测模型、滚动列表、九宫格、完整原插件迁移或实机验收。Classic 1.14 需要明确 TOC Interface 值；不宣称兼容。
+
+### 自动布局校正
+由视觉 AI 在 layout.json 中补充 normalize.groups，支持行列等距、同类尺寸统一、镜像和单控件居中。示例：skills/wow-image-to-ui/examples/layout-skewed.json。默认最大修正 8 逻辑像素，失败不输出插件；实际布局见 dist/layout.normalized.json，变化见 audit.json。无声明的元素保持不变。不同组不允许共享控件；不是任意约束全局求解器。

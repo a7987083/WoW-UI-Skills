@@ -11,6 +11,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from image_art import rect, validate_art, render_art, state_art
+from normalize_layout import normalize_layout
 
 KINDS = {"label", "button", "input", "toggle", "close"}
 IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}\Z")
@@ -98,6 +99,7 @@ def build(source_path, layout_path, out):
     with Image.open(source_path) as src:
         require(src.width*src.height<=16000000,"source exceeds pixel limit")
         source=src.convert("RGBA")
+    d,layout_report=normalize_layout(d,source)
     w,h,t=validate(d,source)
     out=Path(out)
     require(not out.exists() or (out.is_dir() and not any(out.iterdir())),"output must be empty")
@@ -199,6 +201,10 @@ document.querySelectorAll('button').forEach(b=>{{const states=JSON.parse(b.datas
             "source_window":list(window),"source_sha256":hashlib.sha256(Path(source_path).read_bytes()).hexdigest(),
             "art":art_report,"checks":["bounds","non-overlap","alignment_groups","TGA header and pixel roundtrip","source region bounds","content deduplication"],
             "not_verified":["semantic image fidelity","font overflow","Lua syntax","client APIs","in-game rendering","business logic"]}
+    (out/"layout.normalized.json").write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    report["normalization"]=layout_report
+    if layout_report["enabled"]:
+        report["checks"].append("bounded explicit layout normalization")
     (out/"audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return report
 

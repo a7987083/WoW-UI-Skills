@@ -7,7 +7,7 @@ description: Generate or reskin World of Warcraft addon interfaces from a single
 
 读取 references/contract.md 和 examples/layout.json。输入图片仅是视觉来源；语义由视觉 AI 识别，不要求用户填写坐标或手工裁剪。
 1. 识别窗口边界、静态背景、动态文字、按钮、开关、输入框及其功能，标出不可辨识内容。现有插件先审查源码、事件、SavedVariables 和回调；不要擅改业务逻辑。
-2. 生成 layout.json；对同类控件建立 align_group，校正布局，避免重叠。复杂元素如滚动列表不能静默降级，标记阻塞。
+2. 生成 layout.json。明确语义对齐组后使用 normalize.groups（row/column/mirror_x/mirror_y/center_x/center_y）；默认 max_delta=8 逻辑像素，按需给出 gap。同类控件用 equal_size=true；不同类型行列用 false。保持有意不对称，禁止根据近邻自动合并；组必须互斥。保留 align_group 作为额外严格校验。输出 layout.normalized.json 与 audit.json 的 before/after，超限或约束冲突时停止并调整识别。复杂元素如滚动列表不能静默降级，标记阻塞。
 3. 必须确定 source_window（原图内实际窗口边界）。为 background_art 及每个非文字控件选择素材策略：crop（干净原图区域，保留像素）、tile（干净纹理样本，重复铺设重建）或 sample（仅从图像采样颜色并重建，近似还原）。crop/tile 必须提供 rect 和 clean=true，由视觉分析确认；禁止把带动态文字或游戏场景的截图固化到素材。工具自动裁切、重建状态并按内容去重，用户不需要手工切图。对于复杂装饰若无干净区域，记录未还原，而不是宣称无损。
 4. 运行 scripts/build.py（命令详见 README），检查 audit.json。打开真实导出贴图组成的 preview.html，与参考图比对。检查中文显示、文字截断、视觉对齐、鼠标状态。
 5. 生成的 Lua 是演示层；绑定原插件回调需读真实源码。禁止凭截图生成并声称原业务功能已完成。

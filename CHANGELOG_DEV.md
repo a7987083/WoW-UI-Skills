@@ -3,3 +3,5 @@
 - No third-party art or code vendored; Pillow dependency only.
 
 - V2 first stage: mapped image sampling, verified-bounds clean crop/tile, alpha-preserving state generation, shared texture assets, image-source provenance and regression tests.
+
+- V2 second stage: bounded deterministic layout normalization, row/column equal spacing, mirror and center constraints, source-region preservation, normalized manifest and audit trace; skewed example and regression coverage.
