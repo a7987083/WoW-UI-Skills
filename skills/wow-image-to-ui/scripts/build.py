@@ -1,12 +1,16 @@
 """Deterministic fixed-window UI generator. Semantic layout supplied by vision agent."""
 import argparse
 import html
+import hashlib
+import sys
 import json
 import re
 import struct
 import zipfile
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from image_art import rect, validate_art, render_art, state_art
 
 KINDS = {"label", "button", "input", "toggle", "close"}
 IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}\Z")
@@ -36,6 +40,9 @@ def validate(d, source):
     require(isinstance(d.get("theme",{}),dict),"invalid theme")
     theme.update(d.get("theme",{}))
     require(set(theme)==set(COLORS) and all(isinstance(v,str) and re.fullmatch(r"#[0-9a-fA-F]{6}",v) for v in theme.values()),"invalid theme color")
+    rect(d.get("source_window",[0,0,source.width,source.height]),source,"source_window")
+    require(not ("background_crop" in d and "background_art" in d),"conflicting background specifications")
+    validate_art(d.get("background_art",{}),source,"background_art",(w,h))
     if "background_crop" in d:
         r=d["background_crop"]
         require(isinstance(r,list) and len(r)==4 and all(type(v) is int for v in r),"invalid crop")
@@ -54,6 +61,9 @@ def validate(d, source):
         checked_text(c.get("text",""))
         x,y,cw,ch=(c[k] for k in ("x","y","w","h"))
         require(type(x) is int and type(y) is int and x>=0 and y>=0 and positive(cw) and positive(ch) and x+cw<=w and y+ch<=h,"out of bounds: "+ident)
+        if "art" in c:
+            require(c["kind"]!="label","labels cannot have art")
+            validate_art(c["art"],source,ident,(cw,ch))
         for p in controls[:i]:
             require(not (x<p["x"]+p["w"] and p["x"]<x+cw and y<p["y"]+p["h"] and p["y"]<y+ch),"overlap: "+ident+"/"+p["id"])
         if "align_group" in c:
@@ -80,11 +90,6 @@ def texture(im, folder, name):
         require(result.convert("RGBA").tobytes()==padded.tobytes(),"TGA pixel mismatch")
     return (w/padded.width,h/padded.height)
 
-def skin(w,h,fill,border):
-    im=Image.new("RGBA",(w,h))
-    ImageDraw.Draw(im).rounded_rectangle((0,0,w-1,h-1),radius=min(5,w//2,h//2),fill=fill,outline=border,width=1)
-    return im
-
 def lq(s):
     return '"'+s.replace('\\','\\\\').replace('"','\\"')+'"'
 
@@ -105,14 +110,22 @@ def build(source_path, layout_path, out):
     preview.mkdir()
     prefix="Interface\\AddOns\\"+addon+"\\Textures\\"
     assets={}
+    digests={}
+    art_report={}
+    window=rect(d.get("source_window",[0,0,source.width,source.height]),source,"source_window")
     def emit(name,im):
+        im=im.convert("RGBA")
+        digest=hashlib.sha256(struct.pack("<II",*im.size)+im.tobytes()).hexdigest()
+        if digest in digests:
+            return digests[digest]
         assets[name]=texture(im,folder,name)
         im.save(preview/(name+".png"))
+        digests[digest]=name
         return name
-    bg=skin(w,h,t["background"],t["border"])
+    bg_spec=d.get("background_art",{})
     if "background_crop" in d:
-        x,y,cw,ch=d["background_crop"]
-        bg=source.crop((x,y,x+cw,y+ch))
+        bg_spec={"mode":"crop","rect":d["background_crop"],"clean":True}
+    bg,art_report["background"]=render_art(source,window,(w,h),(0,0,w,h),bg_spec,t["border"])
     emit("background",bg)
     lines=["-- Generated UI demo; business handlers must be supplied.",
            addon+" = "+addon+" or {}","local ui = "+addon,
@@ -140,29 +153,31 @@ def build(source_path, layout_path, out):
         else:
             typ="EditBox" if kind=="input" else "Button"
             lines.append("local b = CreateFrame("+lq(typ)+", nil, f)")
-            base=t["background"] if kind=="input" else "#343039"
-            for suffix,fill in (("normal",base),("hover","#51483c"),("pressed","#675335"),("disabled","#282a2d"),("on","#526c4e")):
-                emit(ident+"_"+suffix,skin(cw,ch,fill,t["border"]))
-            u,v=assets[ident+"_normal"]
-            lines.append("local normal = paint(b, 'BACKGROUND', "+lq(prefix+ident+"_normal")+", "+str(u)+", "+str(v)+")")
+            normal_art,art_report[ident]=render_art(source,window,(w,h),(x,y,cw,ch),c.get("art",{}),t["border"])
+            states=("normal",) if kind=="input" else ("normal","hover","pressed","disabled","on") if kind=="toggle" else ("normal","hover","pressed","disabled")
+            names={state:emit(ident+"_"+state,state_art(normal_art,state)) for state in states}
+            art_report[ident]["states"]=names
+            u,v=assets[names["normal"]]
+            lines.append("local normal = paint(b, 'BACKGROUND', "+lq(prefix+names["normal"])+", "+str(u)+", "+str(v)+")")
             if kind=="input":
                 lines.extend(["b:SetFontObject(GameFontHighlightSmall); b:SetAutoFocus(false); b:SetTextInsets(6,6,0,0)",
                               "b:SetText("+lq(label)+")",
                               "b:SetScript('OnEnterPressed', function() action("+lq(ident)+", b:GetText()); b:ClearFocus() end)"])
-                nodes.append(f'<input style="{style}background-image:url(preview-assets/{ident}_normal.png)" value="{escape}">')
+                nodes.append(f'<input style="{style}background-image:url(preview-assets/{names["normal"]}.png)" value="{escape}">')
             else:
-                lines.extend(["local hover = paint(b, 'ARTWORK', "+lq(prefix+ident+"_hover")+", "+str(u)+", "+str(v)+"); b:SetHighlightTexture(hover)",
-                              "local pressed = paint(b, 'ARTWORK', "+lq(prefix+ident+"_pressed")+", "+str(u)+", "+str(v)+"); b:SetPushedTexture(pressed)",
-                              "local disabled = paint(b, 'ARTWORK', "+lq(prefix+ident+"_disabled")+", "+str(u)+", "+str(v)+"); b:SetDisabledTexture(disabled)",
+                lines.extend(["local hover = paint(b, 'ARTWORK', "+lq(prefix+names["hover"])+", "+str(u)+", "+str(v)+"); b:SetHighlightTexture(hover)",
+                              "local pressed = paint(b, 'ARTWORK', "+lq(prefix+names["pressed"])+", "+str(u)+", "+str(v)+"); b:SetPushedTexture(pressed)",
+                              "local disabled = paint(b, 'ARTWORK', "+lq(prefix+names["disabled"])+", "+str(u)+", "+str(v)+"); b:SetDisabledTexture(disabled)",
                               "local label = b:CreateFontString(nil, 'OVERLAY', 'GameFontNormal'); label:SetAllPoints(b); label:SetText("+lq(label)+")"])
                 if kind=="toggle":
-                    lines.extend(["local enabled = false","b:SetScript('OnClick', function() enabled = not enabled; if enabled then normal:SetTexture("+lq(prefix+ident+"_on")+") else normal:SetTexture("+lq(prefix+ident+"_normal")+") end; action("+lq(ident)+", enabled) end)"])
+                    lines.extend(["local enabled = false","b:SetScript('OnClick', function() enabled = not enabled; if enabled then normal:SetTexture("+lq(prefix+names["on"])+") else normal:SetTexture("+lq(prefix+names["normal"])+") end; action("+lq(ident)+", enabled) end)"])
                 elif kind=="close":
                     lines.append("b:SetScript('OnClick', function() f:Hide(); action("+lq(ident)+", true) end)")
                 else:
                     lines.append("b:SetScript('OnClick', function() action("+lq(ident)+", true) end)")
                 extra=' data-toggle="true" aria-pressed="false"' if kind=="toggle" else (' data-close="true"' if kind=="close" else '')
-                nodes.append(f'<button data-id="{ident}"{extra} style="{style}background-image:url(preview-assets/{ident}_normal.png)" >{escape}</button>')
+                encoded=html.escape(json.dumps(names),quote=True)
+                nodes.append(f'<button data-id="{ident}" data-states="{encoded}"{extra} style="{style}background-image:url(preview-assets/{names["normal"]}.png)" >{escape}</button>')
         lines.append(f"b:SetWidth({cw}); b:SetHeight({ch}); b:SetPoint('TOPLEFT', f, 'TOPLEFT', {x}, {-y})")
         if kind=="label":
             lines.extend(["b:SetJustifyH('LEFT'); b:SetText("+lq(label)+")"])
@@ -175,13 +190,14 @@ def build(source_path, layout_path, out):
     (out/"preview.html").write_text(f'''<!doctype html><meta charset="utf-8"><title>{addon}</title>
 <style>body{{background:#111;color:{t["text"]};font:14px sans-serif}}main{{position:relative;margin:30px auto;width:{w}px;height:{h}px;background:url(preview-assets/background.png)}}main>*{{position:absolute;box-sizing:border-box;color:inherit;font:inherit;overflow:hidden}}button,input{{border:0;background-color:transparent;background-size:100% 100%;padding:6px;cursor:pointer}}.label{{display:flex;align-items:center;white-space:nowrap}}</style>
 <main>{''.join(nodes)}</main><script>
-document.querySelectorAll('button').forEach(b=>{{const id=b.dataset.id;let active=false;const set=s=>b.style.backgroundImage='url(preview-assets/'+id+'_'+s+'.png)';const reset=()=>set(active?'on':'normal');b.onmouseenter=()=>set('hover');b.onmouseleave=reset;b.onmousedown=()=>set('pressed');b.onmouseup=()=>set('hover');b.onclick=()=>{{if(b.dataset.toggle){{active=!active;b.setAttribute('aria-pressed',String(active));reset()}}if(b.dataset.close)document.querySelector('main').hidden=true}}}});
+document.querySelectorAll('button').forEach(b=>{{const states=JSON.parse(b.dataset.states);let active=false;const set=s=>b.style.backgroundImage='url(preview-assets/'+states[s]+'.png)';const reset=()=>set(active?'on':'normal');b.onmouseenter=()=>set('hover');b.onmouseleave=reset;b.onmousedown=()=>set('pressed');b.onmouseup=()=>set('hover');b.onclick=()=>{{if(b.dataset.toggle){{active=!active;b.setAttribute('aria-pressed',String(active));reset()}}if(b.dataset.close)document.querySelector('main').hidden=true}}}});
 </script>''',encoding="utf-8")
     with zipfile.ZipFile(out/(addon+".zip"),"w",zipfile.ZIP_DEFLATED) as z:
         for p in sorted(root.rglob("*")):
             if p.is_file(): z.write(p,p.relative_to(out))
     report={"status":"static_checks_passed","target":d["target"],"controls":len(d["controls"]),"textures":len(assets),
-            "checks":["bounds","non-overlap","alignment_groups","TGA header and pixel roundtrip"],
+            "source_window":list(window),"source_sha256":hashlib.sha256(Path(source_path).read_bytes()).hexdigest(),
+            "art":art_report,"checks":["bounds","non-overlap","alignment_groups","TGA header and pixel roundtrip","source region bounds","content deduplication"],
             "not_verified":["semantic image fidelity","font overflow","Lua syntax","client APIs","in-game rendering","business logic"]}
     (out/"audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return report
