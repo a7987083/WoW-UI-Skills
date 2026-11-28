@@ -1,0 +1,13 @@
+# Layered manifest — stage 4.1A
+
+Use layout_format: layered-v1 for a complex static window. The previous flat format remains unchanged. See examples/layout-layered.json and scripts/layered.py. All x/y/w/h are integer logical pixels relative to the declared parent; source_window and art.rect are absolute source pixels. The agent constructs the manifest, not the user.
+
+Required fields: addon, target, canvas, source_window, base_color, background_art, layers. Optional border_color, atlas, interface. base_color is opaque #RRGGBB; clean background_art is composited over it. Never punch holes in the background for widgets. Explicitly attest clean crop or repair donor regions under the existing art contract. The renderer cannot verify semantic cleanliness. A fully opaque background is a stage 4.1A limitation (no translucent window shape). Canvas max 1024 each; max 200 layers, depth 8, bounded artwork budget.
+
+Kinds: panel (art optional, may contain children), decoration/icon (art required), button (art required, optional close boolean; may contain label/icon/decoration only), label (text, font_size 6..72, color, optional align). Parents must precede children; omit parent for root. Sibling order is list order; depth-first draw order is shared by Lua/HTML. Decorative overlap is deliberate, interactive button overlap is rejected globally. Children must fit parents. No unknown fields accepted. No implicit normalization or nine-slice in this format yet; flat layout retains them.
+
+Reuse image_art, repair_art, atlas and TGA encoder from build.py; logical dedup by RGBA pixels+dimensions. Output layout.resolved.json, atlas.json, audit.json, art-preview.png (decoded TGA art-only composition), preview.html and plugin ZIP. Failure leaves no partial output. Normal button appearance only; intentionally no hover/pressed/disabled tint until contour/state work in 4.1B. Labels are live client FontStrings; font fitting, strict API Mock, original-image fidelity, and actual client behavior remain unverified. Browser uses logical preview PNGs verified against exported TGA, not the original screenshot.
+
+Build command: python skills/wow-image-to-ui/scripts/build.py --image reference.png --layout manifest.json --out dist
+
+For the four-theme acceptance archive, old labels/buttons/sections and their hardcoded coordinates are evidence, not a valid layered manifest. Do not directly import the old clean.png as a clean background: it contains button art. Reidentify clean background and foreground areas from the original reference; no blanket clean attestation. The supplied four originals are not committed to the public repository.

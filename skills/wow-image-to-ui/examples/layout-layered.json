@@ -1,0 +1,142 @@
+{
+  "layout_format": "layered-v1",
+  "addon": "LayeredDemo",
+  "target": "1.12",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "source_window": [
+    0,
+    0,
+    320,
+    180
+  ],
+  "base_color": "#152137",
+  "border_color": "#638bb9",
+  "background_art": {
+    "mode": "sample",
+    "rect": [
+      0,
+      0,
+      32,
+      32
+    ]
+  },
+  "atlas": {
+    "max_size": 256,
+    "gutter": 2
+  },
+  "layers": [
+    {
+      "id": "panel",
+      "kind": "panel",
+      "x": 12,
+      "y": 12,
+      "w": 296,
+      "h": 156,
+      "art": {
+        "mode": "sample",
+        "rect": [
+          32,
+          32,
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "header",
+      "kind": "label",
+      "parent": "panel",
+      "x": 12,
+      "y": 8,
+      "w": 260,
+      "h": 26,
+      "text": "分层界面",
+      "font_size": 18,
+      "color": "#e8f4ff"
+    },
+    {
+      "id": "detail",
+      "kind": "panel",
+      "parent": "panel",
+      "x": 12,
+      "y": 38,
+      "w": 272,
+      "h": 62,
+      "art": {
+        "mode": "sample",
+        "rect": [
+          32,
+          32,
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "icon",
+      "kind": "icon",
+      "parent": "detail",
+      "x": 8,
+      "y": 8,
+      "w": 28,
+      "h": 28,
+      "art": {
+        "mode": "crop",
+        "rect": [
+          80,
+          32,
+          28,
+          28
+        ],
+        "clean": true
+      }
+    },
+    {
+      "id": "detailText",
+      "kind": "label",
+      "parent": "detail",
+      "x": 44,
+      "y": 8,
+      "w": 216,
+      "h": 28,
+      "text": "静态测试",
+      "font_size": 14,
+      "color": "#e8f4ff"
+    },
+    {
+      "id": "close",
+      "kind": "button",
+      "parent": "panel",
+      "x": 174,
+      "y": 112,
+      "w": 110,
+      "h": 32,
+      "close": true,
+      "art": {
+        "mode": "sample",
+        "rect": [
+          112,
+          32,
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "closeText",
+      "kind": "label",
+      "parent": "close",
+      "x": 8,
+      "y": 4,
+      "w": 94,
+      "h": 24,
+      "text": "关闭",
+      "font_size": 14,
+      "color": "#ffffff",
+      "align": "CENTER"
+    }
+  ]
+}
