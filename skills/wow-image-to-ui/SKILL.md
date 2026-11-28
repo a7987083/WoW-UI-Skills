@@ -1,0 +1,14 @@
+---
+name: wow-image-to-ui
+description: Generate or reskin World of Warcraft addon interfaces from a single design image using TGA textures, normalized layout and Lua. Use for Vanilla 1.12, Turtle WoW or Classic 1.14 UI design and audit.
+---
+
+# 单图生成 WoW UI
+
+读取 references/contract.md 和 examples/layout.json。输入图片仅是视觉来源；语义由视觉 AI 识别，不要求用户填写坐标或手工裁剪。
+1. 识别窗口边界、静态背景、动态文字、按钮、开关、输入框及其功能，标出不可辨识内容。现有插件先审查源码、事件、SavedVariables 和回调；不要擅改业务逻辑。
+2. 生成 layout.json；对同类控件建立 align_group，校正布局，避免重叠。复杂元素如滚动列表不能静默降级，标记阻塞。
+3. 默认程序化重建背景和控件状态；只有确认无遮挡、无文字、无场景污染的区域才使用 crop。禁止直接使用带动态文字的整张截图作为背景。
+4. 运行 scripts/build.py（命令详见 README），检查 audit.json。打开真实导出贴图组成的 preview.html，与参考图比对。检查中文显示、文字截断、视觉对齐、鼠标状态。
+5. 生成的 Lua 是演示层；绑定原插件回调需读真实源码。禁止凭截图生成并声称原业务功能已完成。
+6. 1.12 优先；1.14 必须传入具体 Interface 值并核对目标 API。未执行实机测试不得声称可用或兼容。失败立即停止交付，记录阻塞。

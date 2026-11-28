@@ -1,0 +1,24 @@
+name: Validate UI generator
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          python -c "from PIL import Image; Image.new('RGBA',(480,268),'#171b23').save('sample.png')"
+          python skills/wow-image-to-ui/scripts/build.py --image sample.png --layout skills/wow-image-to-ui/examples/layout.json --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wow-ui-demo
+          path: dist/
