@@ -23,6 +23,13 @@ jobs:
           python skills/wow-image-to-ui/scripts/build.py --image repair-fixture/reference.png --layout repair-fixture/layout.json --out repair-dist
       - run: |
           python skills/wow-image-to-ui/scripts/build.py --image repair-fixture/clean.png --layout skills/wow-image-to-ui/examples/layout-atlas.json --out atlas-dist
+      - run: |
+          python -c "from PIL import Image,ImageDraw; im=Image.new('RGBA',(320,180),'#253b56'); im.paste((0,0,0,0),(80,32,108,60)); ImageDraw.Draw(im).ellipse((82,34,105,57),fill='#64aaff'); im.save('layered.png')"
+          python skills/wow-image-to-ui/scripts/build.py --image layered.png --layout skills/wow-image-to-ui/examples/layout-layered.json --out layered-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wow-ui-layered-demo
+          path: layered-dist/
       - uses: actions/upload-artifact@v4
         with:
           name: wow-ui-atlas-demo

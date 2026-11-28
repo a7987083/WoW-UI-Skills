@@ -8,3 +8,5 @@
 - Masked repair supports explicit clean donors only. No autonomous text segmentation, generative inpainting, seam-quality metrics or exact recovery of obscured original art. Clean attestations require agent inspection; generated synthetic fixture is not real-client visual acceptance.
 
 - Atlas and nine-slice implemented; no real GPU/client sampling or browser screenshot validation. Sliced controls require valid minimum dimensions on external resize; layout is not reflowed. Use SetControlEnabled wrapper for sliced buttons; no unconditional modern OnEnable/OnDisable handlers. Client behavior remains unverified.
+
+- Four-theme experimental acceptance build uses rectangular opaque buttons over punched-out backgrounds and hardcoded theme coordinates. Layered-v1 fixes the architectural hole mechanism but does not yet re-generate those four references. Button alpha/state handling, font fitting, pixel cleanup, transparent whole-window shapes, layered normalization/nine-slice and real-client API verification remain open. Normal-only layered prototype is intentional.

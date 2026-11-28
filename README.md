@@ -22,3 +22,6 @@ V1 支持背景、文本、按钮、输入框、开关和关闭按钮。贴图�
 
 ### 图集与九宫格（阶段 4）
 使用 examples/layout-atlas.json 示例，atlas 配置开启多页图集，背景和过大贴图保留独立 TGA。atlas.json 记录逻辑资源、物理文件、UV 和像素区域。background_nine_slice / nine_slice 可设置固定边角，窗口 ResizeWindow 仅放大、不自动重排。独立贴图仍为默认，兼容既有测试与素材。Lua 客户端行为尚未实机验证。
+
+### 阶段 4.1A：通用分层静态窗口
+复杂面板可使用 `layout_format: layered-v1`，见 `skills/wow-image-to-ui/references/layered.md` 与 `examples/layout-layered.json`。入口仍为 build.py。分层引擎复用正式 TGA、素材和 Atlas 模块，完整不透明底层，不挖空按钮区域；支持父子面板及按钮内图标/文字。输出 resolved manifest、实际 TGA 合成预览及审计报告。暂不生成 hover 等状态；轮廓、字体和四主题实机回归在后续 4.1B–F。旧 flat 格式保持原有功能。

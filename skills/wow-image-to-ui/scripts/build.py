@@ -106,6 +106,10 @@ def build(source_path, layout_path, out):
     with Image.open(source_path) as src:
         require(src.width*src.height<=16000000,"source exceeds pixel limit")
         source=src.convert("RGBA")
+    if isinstance(d,dict) and "layout_format" in d:
+        require(d["layout_format"]=="layered-v1","unsupported layout format")
+        from layered import build_layered
+        return build_layered(d,source,source_path,out,texture)
     d,layout_report=normalize_layout(d,source)
     w,h,t=validate(d,source)
     out=Path(out)
